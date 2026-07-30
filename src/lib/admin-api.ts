@@ -204,6 +204,27 @@ export type ContentItem = {
   updatedAt?: string;
 };
 
+export type PlanFeatures = {
+  swipeLimit: number;
+  unlimitedSwipes: boolean;
+  /** Per day. 0 disables Super Swipes for the tier, -1 means unlimited. */
+  superLikesPerDay: number;
+  rewindEnabled: boolean;
+  seeWhoLikesYou: boolean;
+  priorityMatching: boolean;
+  verifiedBadge: boolean;
+  advancedFilters: boolean;
+  analyticsAccess: boolean;
+  dedicatedSupport: boolean;
+  customFeatures?: string[];
+};
+
+export type PlanLimits = {
+  dailySwipes: number;
+  monthlyMatches: number;
+  messageCharacterLimit: number;
+};
+
 export type PlanItem = {
   _id: string;
   name: string;
@@ -216,8 +237,8 @@ export type PlanItem = {
   isActive: boolean;
   displayOrder?: number;
   subscriberCount?: number;
-  features?: Record<string, unknown>;
-  limits?: Record<string, unknown>;
+  features?: Partial<PlanFeatures>;
+  limits?: Partial<PlanLimits>;
   description?: string;
   benefits?: string[];
 };
@@ -275,6 +296,12 @@ export const adminApi = {
   planStats: () => adminRequest<any>("/admin/plans/stats"),
   togglePlan: (id: string, isActive: boolean) =>
     adminRequest<any>(`/admin/plans/${id}/toggle-status`, { method: "POST", body: { isActive } }),
+  planDetails: (id: string) => adminRequest<{ plan: PlanItem }>(`/admin/plans/${id}`),
+  savePlan: (body: Partial<PlanItem>) =>
+    body._id
+      ? adminRequest<{ plan: PlanItem }>(`/admin/plans/${body._id}`, { method: "PATCH", body })
+      : adminRequest<{ plan: PlanItem }>("/admin/plans", { method: "POST", body }),
+  deletePlan: (id: string) => adminRequest<any>(`/admin/plans/${id}`, { method: "DELETE" }),
   notificationStats: () => adminRequest<any>("/admin/notifications/stats"),
   broadcastNotification: (body: Record<string, unknown>) =>
     adminRequest<any>("/admin/notifications/broadcast", { method: "POST", body }),

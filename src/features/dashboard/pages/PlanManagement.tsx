@@ -1,10 +1,21 @@
 import { useEffect, useState } from "react";
-import { RefreshCw, WalletCards } from "lucide-react";
+import { Plus, RefreshCw, WalletCards, Zap } from "lucide-react";
 import { EmptyState } from "@components/EmptyState";
 import { TableSkeleton } from "@components/Skeletons";
 import { Button } from "@components/ui/button";
 import { useToast } from "@components/ToastProvider";
 import { ApiError, PlanItem, adminApi, formatCurrency } from "@lib/admin-api";
+import { PlanEditorDialog } from "./PlanEditorDialog";
+
+const describeSuperSwipes = (plan: PlanItem) => {
+  const perDay = plan.features?.superLikesPerDay;
+
+  if (typeof perDay !== "number") return "—";
+  if (perDay === -1) return "Unlimited";
+  if (perDay === 0) return "Off";
+
+  return `${perDay} / day`;
+};
 
 export function PlanManagement() {
   const { showToast } = useToast();
@@ -12,6 +23,8 @@ export function PlanManagement() {
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingPlan, setEditingPlan] = useState<PlanItem | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -48,10 +61,21 @@ export function PlanManagement() {
           <h1 className="text-2xl font-bold md:text-3xl">Subscription Plans</h1>
           <p className="mt-1 text-sm text-muted-foreground">Monitor plans, Stripe price IDs, subscriber counts, and revenue by tier.</p>
         </div>
-        <Button variant="outline" onClick={load}>
-          <RefreshCw className="h-4 w-4" />
-          Refresh
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={load}>
+            <RefreshCw className="h-4 w-4" />
+            Refresh
+          </Button>
+          <Button
+            onClick={() => {
+              setEditingPlan(null);
+              setEditorOpen(true);
+            }}
+          >
+            <Plus className="h-4 w-4" />
+            New plan
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
@@ -83,9 +107,15 @@ export function PlanManagement() {
                   <th className="px-4 py-3 text-left text-xs uppercase text-muted-foreground">Plan</th>
                   <th className="px-4 py-3 text-left text-xs uppercase text-muted-foreground">Tier</th>
                   <th className="px-4 py-3 text-left text-xs uppercase text-muted-foreground">Price</th>
+                  <th className="px-4 py-3 text-left text-xs uppercase text-muted-foreground">
+                    <span className="inline-flex items-center gap-1">
+                      <Zap className="h-3 w-3" />
+                      Super swipes
+                    </span>
+                  </th>
                   <th className="px-4 py-3 text-left text-xs uppercase text-muted-foreground">Subscribers</th>
                   <th className="px-4 py-3 text-left text-xs uppercase text-muted-foreground">Stripe price</th>
-                  <th className="px-4 py-3 text-right text-xs uppercase text-muted-foreground">Status</th>
+                  <th className="px-4 py-3 text-right text-xs uppercase text-muted-foreground">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -99,12 +129,25 @@ export function PlanManagement() {
                     <td className="px-4 py-3 font-mono text-sm">
                       {formatCurrency(plan.price, plan.currency?.toUpperCase() || "USD")} / {plan.interval}
                     </td>
+                    <td className="px-4 py-3 font-mono text-sm">{describeSuperSwipes(plan)}</td>
                     <td className="px-4 py-3 font-mono text-sm">{(plan.subscriberCount ?? 0).toLocaleString()}</td>
                     <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{plan.stripePriceId}</td>
                     <td className="px-4 py-3 text-right">
-                      <Button size="sm" variant={plan.isActive ? "outline" : "default"} onClick={() => toggle(plan)}>
-                        {plan.isActive ? "Deactivate" : "Activate"}
-                      </Button>
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setEditingPlan(plan);
+                            setEditorOpen(true);
+                          }}
+                        >
+                          Edit
+                        </Button>
+                        <Button size="sm" variant={plan.isActive ? "outline" : "default"} onClick={() => toggle(plan)}>
+                          {plan.isActive ? "Deactivate" : "Activate"}
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -113,6 +156,13 @@ export function PlanManagement() {
           </div>
         )}
       </div>
+
+      <PlanEditorDialog
+        open={editorOpen}
+        plan={editingPlan}
+        onClose={() => setEditorOpen(false)}
+        onSaved={load}
+      />
     </div>
   );
 }
