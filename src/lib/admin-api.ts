@@ -207,8 +207,6 @@ export type ContentItem = {
 export type PlanFeatures = {
   swipeLimit: number;
   unlimitedSwipes: boolean;
-  /** Per day. 0 disables Super Swipes for the tier, -1 means unlimited. */
-  superLikesPerDay: number;
   rewindEnabled: boolean;
   seeWhoLikesYou: boolean;
   priorityMatching: boolean;

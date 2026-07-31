@@ -7,16 +7,6 @@ import { useToast } from "@components/ToastProvider";
 import { ApiError, PlanItem, adminApi, formatCurrency } from "@lib/admin-api";
 import { PlanEditorDialog } from "./PlanEditorDialog";
 
-const describeSuperSwipes = (plan: PlanItem) => {
-  const perDay = plan.features?.superLikesPerDay;
-
-  if (typeof perDay !== "number") return "—";
-  if (perDay === -1) return "Unlimited";
-  if (perDay === 0) return "Off";
-
-  return `${perDay} / day`;
-};
-
 export function PlanManagement() {
   const { showToast } = useToast();
   const [plans, setPlans] = useState<PlanItem[]>([]);
@@ -101,18 +91,12 @@ export function PlanManagement() {
           <EmptyState icon={WalletCards} title="No plans found" description="Create plans in the backend to expose subscription options." />
         ) : (
           <div className="overflow-x-auto">
-            <table className="table-unified w-full min-w-[900px]">
+            <table className="table-unified w-full min-w-[820px]">
               <thead>
                 <tr className="border-b border-border">
                   <th className="px-4 py-3 text-left text-xs uppercase text-muted-foreground">Plan</th>
                   <th className="px-4 py-3 text-left text-xs uppercase text-muted-foreground">Tier</th>
                   <th className="px-4 py-3 text-left text-xs uppercase text-muted-foreground">Price</th>
-                  <th className="px-4 py-3 text-left text-xs uppercase text-muted-foreground">
-                    <span className="inline-flex items-center gap-1">
-                      <Zap className="h-3 w-3" />
-                      Super swipes
-                    </span>
-                  </th>
                   <th className="px-4 py-3 text-left text-xs uppercase text-muted-foreground">Subscribers</th>
                   <th className="px-4 py-3 text-left text-xs uppercase text-muted-foreground">Stripe price</th>
                   <th className="px-4 py-3 text-right text-xs uppercase text-muted-foreground">Actions</th>
@@ -129,7 +113,6 @@ export function PlanManagement() {
                     <td className="px-4 py-3 font-mono text-sm">
                       {formatCurrency(plan.price, plan.currency?.toUpperCase() || "USD")} / {plan.interval}
                     </td>
-                    <td className="px-4 py-3 font-mono text-sm">{describeSuperSwipes(plan)}</td>
                     <td className="px-4 py-3 font-mono text-sm">{(plan.subscriberCount ?? 0).toLocaleString()}</td>
                     <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{plan.stripePriceId}</td>
                     <td className="px-4 py-3 text-right">

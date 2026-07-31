@@ -18,7 +18,6 @@ const INPUT_CLASS = "w-full rounded-md border border-border bg-background px-3 p
 const DEFAULT_FEATURES: PlanFeatures = {
   swipeLimit: 10,
   unlimitedSwipes: false,
-  superLikesPerDay: 0,
   rewindEnabled: false,
   seeWhoLikesYou: false,
   priorityMatching: false,
@@ -95,11 +94,6 @@ export function PlanEditorDialog({ open, plan, onClose, onSaved }: PlanEditorDia
       return;
     }
 
-    if (!Number.isInteger(features.superLikesPerDay) || features.superLikesPerDay < -1) {
-      setError("Super Swipes per day must be a whole number of -1 or higher.");
-      return;
-    }
-
     if ((form.price ?? 0) < 0) {
       setError("Price cannot be negative.");
       return;
@@ -135,7 +129,7 @@ export function PlanEditorDialog({ open, plan, onClose, onSaved }: PlanEditorDia
         <DialogHeader>
           <DialogTitle>{plan ? `Edit ${plan.displayName || plan.name}` : "Create plan"}</DialogTitle>
           <DialogDescription>
-            Feature flags here drive real entitlements, including the daily Super Swipe allowance.
+            Feature flags here drive real entitlements.
           </DialogDescription>
         </DialogHeader>
 
@@ -237,25 +231,6 @@ export function PlanEditorDialog({ open, plan, onClose, onSaved }: PlanEditorDia
             <h3 className="mb-3 text-sm font-semibold">Features</h3>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="space-y-1">
-                <span className="text-xs text-muted-foreground">Super Swipes per day</span>
-                <input
-                  type="number"
-                  min={-1}
-                  step={1}
-                  value={features.superLikesPerDay}
-                  onChange={(event) =>
-                    setFeatures((previous) => ({
-                      ...previous,
-                      superLikesPerDay: Number(event.target.value),
-                    }))
-                  }
-                  className={INPUT_CLASS}
-                />
-                <span className="text-xs text-muted-foreground">
-                  Per day. 0 disables Super Swipes, -1 = unlimited.
-                </span>
-              </label>
               <label className="space-y-1">
                 <span className="text-xs text-muted-foreground">Swipe limit</span>
                 <input
